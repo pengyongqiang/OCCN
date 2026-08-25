@@ -42,12 +42,7 @@ OCCN_STOPS = np.asarray([0.00, 0.08, 0.24, 0.42, 0.58, 0.72, 0.86, 1.00], dtype=
 
 
 def default_output_dir() -> Path:
-    paper_root = OCCN_ROOT / "mypaper"
-    if paper_root.is_dir():
-        for candidate in paper_root.iterdir():
-            if candidate.is_dir() and (candidate / "bagel_crack_017_rgb.png").is_file():
-                return candidate
-    return paper_root / "figure_exports"
+    return OCCN_ROOT / "results" / "visualization" / "figures"
 
 
 def parse_args() -> argparse.Namespace:
@@ -78,7 +73,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--stats_csv",
         type=Path,
-        default=OCCN_ROOT / "results" / "visualization" / "data" / "mvtec3d_r70_both_missing_component_stats.csv",
+        default=OCCN_ROOT / "results" / "ablation" / "component_stats.csv",
     )
     parser.add_argument("--stats_json", type=Path, default=None)
     parser.add_argument("--output_dir", type=Path, default=default_output_dir())

@@ -19,12 +19,8 @@ except Exception:  # pragma: no cover
 
 ASSET_ROOT = Path(__file__).resolve().parents[1]
 OCCN_ROOT = ASSET_ROOT.parents[1]
-if ASSET_ROOT.name == "visualization" and ASSET_ROOT.parent.name == "results":
-    DEFAULT_MANIFEST = ASSET_ROOT / "data" / "qualitative_cases" / "selected_cases.json"
-    DEFAULT_OUTPUT = ASSET_ROOT / "figures" / "fig4_qualitative_cases.pdf"
-else:
-    DEFAULT_MANIFEST = ASSET_ROOT / "qualitative_cases" / "selected_cases.json"
-    DEFAULT_OUTPUT = OCCN_ROOT / "mypaper" / "paper" / "figures" / "fig4_qualitative_cases.pdf"
+DEFAULT_MANIFEST = ASSET_ROOT / "data" / "qualitative_cases" / "selected_cases.json"
+DEFAULT_OUTPUT = ASSET_ROOT / "figures" / "fig4_qualitative_cases.pdf"
 DEFAULT_DATASET_ROOT = OCCN_ROOT / "datasets" / "mvtec3d"
 
 PANEL_SIZE = 400

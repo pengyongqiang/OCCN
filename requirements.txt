@@ -27,6 +27,7 @@ setuptools>=65
 wheel>=0.38
 ninja>=1.11
 
-# OCCN uses only pointnet2_ops from the vendored PointNet2 repository. The
-# legacy PointNet2 training examples and their old dependencies are not used.
--e ./code/Pointnet2_PyTorch/pointnet2_ops_lib
+# OCCN uses only pointnet2_ops from the vendored PointNet2 repository. Install
+# that local CUDA extension separately as documented in README.md so that a
+# missing CUDA compiler does not leave the base dependency installation half
+# completed.

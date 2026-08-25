@@ -11,9 +11,11 @@ import torch
 SCRIPT_DIR = Path(__file__).resolve().parent
 OCCN_ROOT = Path(os.environ.get("OCCN_ROOT", SCRIPT_DIR.parents[1])).resolve()
 WORKSPACE_ROOT = OCCN_ROOT
+CODE_ROOT = OCCN_ROOT / "code"
 
-if str(OCCN_ROOT) not in sys.path:
-    sys.path.insert(0, str(OCCN_ROOT))
+for path in (CODE_ROOT, OCCN_ROOT):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
 
 def import_check():
@@ -60,14 +62,17 @@ def import_check():
     return status
 
 
-def data_check(mvtec_path, eyecandies_path):
+def data_check(mvtec_path, eyecandies_path, dataset):
     from models.dataset import get_data_loader
 
     out = {}
-    for dataset_name, class_name, root in [
+    presets = [
         ("mvtec3d", "bagel", mvtec_path),
         ("eyecandies", "CandyCane", eyecandies_path),
-    ]:
+    ]
+    for dataset_name, class_name, root in presets:
+        if dataset != "all" and dataset_name != dataset:
+            continue
         loader = get_data_loader("train", class_name=class_name, dataset_path=str(root), img_size=224, batch_size=1)
         (rgb, pc, depth), label = next(iter(loader))
         out[dataset_name] = {
@@ -105,13 +110,22 @@ def main():
     parser = argparse.ArgumentParser(description="Runtime smoke checks for the migrated OCCN project.")
     parser.add_argument("--mvtec_path", default=str(WORKSPACE_ROOT / "datasets" / "mvtec3d"))
     parser.add_argument("--eyecandies_path", default=str(WORKSPACE_ROOT / "datasets" / "eyecandies"))
+    parser.add_argument("--dataset", choices=("all", "mvtec3d", "eyecandies"), default="all")
     parser.add_argument("--feature_smoke", action="store_true")
     parser.add_argument("--feature_dataset", choices=["mvtec3d", "eyecandies"], default="mvtec3d")
+    parser.add_argument(
+        "--allow_pointnet_fallback",
+        action="store_true",
+        help="Accept the slower PyTorch FPS fallback when pointnet2_ops is unavailable.",
+    )
     args = parser.parse_args()
+
+    if args.allow_pointnet_fallback:
+        os.environ["DISABLE_POINTNET2_EXT"] = "1"
 
     result = {
         "imports": import_check(),
-        "data": data_check(args.mvtec_path, args.eyecandies_path),
+        "data": data_check(args.mvtec_path, args.eyecandies_path, args.dataset),
     }
     if args.feature_smoke:
         if args.feature_dataset == "mvtec3d":
@@ -120,6 +134,14 @@ def main():
             result["feature"] = feature_check(args.eyecandies_path, "CandyCane")
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    import_errors = [
+        f"{name}: {value}"
+        for name, value in result["imports"].items()
+        if isinstance(value, str) and value.startswith("ERROR:")
+    ]
+    if import_errors:
+        print("Runtime validation failed:\n" + "\n".join(import_errors), file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

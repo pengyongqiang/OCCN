@@ -9,6 +9,7 @@ DATASET="${1:-all}"
 EPOCHS="${EPOCHS:-250}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
 TRAIN_SEED="${TRAIN_SEED:-115}"
+SPLIT_SEED="${SPLIT_SEED:-42}"
 FORCE_TRAIN="${FORCE_TRAIN:-0}"
 
 checkpoint_pair_exists() {
@@ -44,15 +45,15 @@ train_dataset() {
   local classes=()
   if [ "$dataset" = "mvtec3d" ]; then
     dataset_path="$OCCN_ROOT/datasets/mvtec3d"
-    complete_root="$OCCN_ROOT/checkpoints/mvtec3d_0pct_seed42_250ep_pointnet2"
-    miiad_root="$OCCN_ROOT/checkpoints/mvtec3d_miiad_seed42_250ep_pointnet2"
-    split_root="$OCCN_ROOT/splits/mvtec3d_miiad_seed42"
+    complete_root="$OCCN_ROOT/checkpoints/mvtec3d_0pct_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    miiad_root="$OCCN_ROOT/checkpoints/mvtec3d_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    split_root="$OCCN_ROOT/splits/mvtec3d_miiad_seed${SPLIT_SEED}"
     classes=(bagel cable_gland carrot cookie dowel foam peach potato rope tire)
   elif [ "$dataset" = "eyecandies" ]; then
     dataset_path="$OCCN_ROOT/datasets/eyecandies"
-    complete_root="$OCCN_ROOT/checkpoints/eyecandies_0pct_seed42_250ep_pointnet2"
-    miiad_root="$OCCN_ROOT/checkpoints/eyecandies_miiad_seed42_250ep_pointnet2"
-    split_root="$OCCN_ROOT/splits/eyecandies_miiad_seed42"
+    complete_root="$OCCN_ROOT/checkpoints/eyecandies_0pct_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    miiad_root="$OCCN_ROOT/checkpoints/eyecandies_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    split_root="$OCCN_ROOT/splits/eyecandies_miiad_seed${SPLIT_SEED}"
     classes=(CandyCane ChocolateCookie ChocolatePraline Confetto GummyBear HazelnutTruffle LicoriceSandwich Lollipop Marshmallow PeppermintCandy)
   else
     echo "Unsupported dataset: $dataset" >&2
@@ -81,4 +82,3 @@ case "$DATASET" in
     ;;
   *) echo "Usage: $0 [mvtec3d|eyecandies|all]" >&2; exit 2 ;;
 esac
-

@@ -9,16 +9,20 @@ CLASS_NAME="${CLASS_NAME:-bagel}"
 GPU="${GPU:-0}"
 WARMUP="${WARMUP:-20}"
 REPEATS="${REPEATS:-100}"
+SPLIT_SEED="${SPLIT_SEED:-42}"
+EPOCHS="${EPOCHS:-250}"
+BATCH_SIZE="${BATCH_SIZE:-4}"
+SEED="${SEED:-$SPLIT_SEED}"
 
 python "$ROOT/code/profile_computational_cost.py" \
   --dataset_path "$MAD_ROOT/datasets/mvtec3d" \
-  --checkpoint_folder "$ROOT/checkpoints/mvtec3d_miiad_seed42_250ep_pointnet2/r70" \
-  --train_split_dir "$ROOT/splits/mvtec3d_miiad_seed42/r70/both_missing/train" \
+  --checkpoint_folder "$ROOT/checkpoints/mvtec3d_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2/r70" \
+  --train_split_dir "$ROOT/splits/mvtec3d_miiad_seed${SPLIT_SEED}/r70/both_missing/train" \
   --class_name "$CLASS_NAME" \
   --output_folder "$ROOT/results/stability" \
-  --epochs_no 250 \
-  --batch_size 4 \
-  --seed 42 \
+  --epochs_no "$EPOCHS" \
+  --batch_size "$BATCH_SIZE" \
+  --seed "$SEED" \
   --memory_resolution 28 \
   --memory_max_tokens 20000 \
   --memory_chunk_size 4096 \

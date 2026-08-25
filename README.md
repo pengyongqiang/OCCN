@@ -25,9 +25,8 @@ OCCN/
   pretrained/         DINO ViT-B/8 and Point-MAE weights; excluded from Git.
   splits/             Released fixed MIIAD splits.
   results/            OCCN CSV records and visualization scripts.
-  external_results/   External baseline values used by the paper.
   env.sh              Linux/WSL runtime bootstrap.
-  requirements.txt    Python and PointNet++ CUDA-extension dependencies.
+  requirements.txt    Python dependencies; PointNet++ is installed separately.
 ```
 
 Main entry points:
@@ -60,12 +59,28 @@ pip install torch==2.2.1 torchvision==0.17.1 \
   --index-url https://download.pytorch.org/whl/cu121
 ```
 
-Install the remaining dependencies and the vendored PointNet++ extension:
+Install the remaining Python dependencies:
 
 ```bash
 cd /path/to/OCCN
 pip install --no-build-isolation -r requirements.txt
 ```
+
+For exact paper reproduction, compile the vendored PointNet++ CUDA extension.
+A CUDA toolkit containing `nvcc` is required; the CUDA runtime bundled with a
+PyTorch wheel alone is not sufficient.
+
+```bash
+nvcc --version
+export CUDA_HOME="${CUDA_HOME:-$(dirname "$(dirname "$(command -v nvcc)")")}"
+pip install -v --no-build-isolation \
+  -e code/Pointnet2_PyTorch/pointnet2_ops_lib
+python -c "from pointnet2_ops import pointnet2_utils; print('pointnet2_ops: OK')"
+```
+
+The code includes a slower PyTorch fallback for setup checks on systems without
+a CUDA compiler. Enable it with `export DISABLE_POINTNET2_EXT=1`; use the
+compiled extension when reproducing the reported experiments and timings.
 
 Load the project environment before training or evaluation:
 
@@ -74,7 +89,7 @@ export CONDA_ENV=occn
 source env.sh
 ```
 
-To rebuild `pointnet2_ops` explicitly:
+To rebuild `pointnet2_ops` after changing PyTorch or CUDA:
 
 ```bash
 pip uninstall -y pointnet2_ops
@@ -88,6 +103,9 @@ Basic runtime checks:
 python code/src/check_runtime.py
 python code/src/check_runtime.py --feature_smoke
 ```
+
+For a setup-only smoke test using the PyTorch fallback, append
+`--allow_pointnet_fallback`.
 
 ## Data and model assets
 
@@ -135,16 +153,20 @@ Download Point-MAE from the official release page and save it as `pretrained/poi
 
 ### Released OCCN checkpoints
 
-Quick reproduction also requires the released bidirectional mapping checkpoints. Download these archives from the repository's **Releases** page:
+Quick reproduction also requires the released bidirectional mapping checkpoints. Download these archives from the [v1.0 checkpoint release](https://github.com/pengyongqiang/OCCN/releases/tag/v1.0-checkpoints):
 
 | File | SHA-256 |
 |---|---|
 | `occn_mvtec3d_checkpoints_v1.zip` | `54d65cfd00a72e48f248054bbe257bc2292b8f14483fa5e13a59a58e9b63f903` |
 | `occn_eyecandies_checkpoints_v1.zip` | `4e8ef6fb562610160796296eca591f8c8500a4c3261818bd3492f364cfec4fe8` |
 
-Extract them from the repository root:
+Download, verify, and extract them from the repository root:
 
 ```bash
+wget https://github.com/pengyongqiang/OCCN/releases/download/v1.0-checkpoints/occn_mvtec3d_checkpoints_v1.zip
+wget https://github.com/pengyongqiang/OCCN/releases/download/v1.0-checkpoints/occn_eyecandies_checkpoints_v1.zip
+echo "54d65cfd00a72e48f248054bbe257bc2292b8f14483fa5e13a59a58e9b63f903  occn_mvtec3d_checkpoints_v1.zip" | sha256sum -c -
+echo "4e8ef6fb562610160796296eca591f8c8500a4c3261818bd3492f364cfec4fe8  occn_eyecandies_checkpoints_v1.zip" | sha256sum -c -
 unzip occn_mvtec3d_checkpoints_v1.zip -d checkpoints
 unzip occn_eyecandies_checkpoints_v1.zip -d checkpoints
 ```
@@ -329,11 +351,16 @@ results/
     figures/
 ```
 
-External baseline values used in the comparison table are kept separately in:
+The tracked stability and qualitative records can regenerate the corresponding figures:
 
-```text
-external_results/baseline_main_results.csv
+```bash
+python results/visualization/scripts/plot_sensitivity_figure.py
+python results/visualization/scripts/plot_qualitative_cases_figure.py
 ```
+
+`fig3_main_results.pdf` is included as a generated artifact. Its plotting script
+accepts `--tex /path/to/main.tex` because the external baseline table is not
+redistributed in this repository.
 
 ## Reproducibility conventions
 

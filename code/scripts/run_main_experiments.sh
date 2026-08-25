@@ -6,9 +6,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$MAD_ROOT"
 
 DATASET="${1:-all}"
-SEED="${SEED:-42}"
 EPOCHS="${EPOCHS:-250}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
+SPLIT_SEED="${SPLIT_SEED:-42}"
+SEED="${SEED:-$SPLIT_SEED}"
 
 run_dataset() {
   local dataset="$1"
@@ -16,15 +17,15 @@ run_dataset() {
   local classes=()
   if [ "$dataset" = "mvtec3d" ]; then
     dataset_path="$MAD_ROOT/datasets/mvtec3d"
-    complete_ckpt="$ROOT/checkpoints/mvtec3d_0pct_seed42_250ep_pointnet2"
-    miiad_ckpt="$ROOT/checkpoints/mvtec3d_miiad_seed42_250ep_pointnet2"
-    split_root="$ROOT/splits/mvtec3d_miiad_seed42"
+    complete_ckpt="$ROOT/checkpoints/mvtec3d_0pct_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    miiad_ckpt="$ROOT/checkpoints/mvtec3d_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    split_root="$ROOT/splits/mvtec3d_miiad_seed${SPLIT_SEED}"
     classes=(bagel cable_gland carrot cookie dowel foam peach potato rope tire)
   elif [ "$dataset" = "eyecandies" ]; then
     dataset_path="$MAD_ROOT/datasets/eyecandies"
-    complete_ckpt="$ROOT/checkpoints/eyecandies_0pct_seed42_250ep_pointnet2"
-    miiad_ckpt="$ROOT/checkpoints/eyecandies_miiad_seed42_250ep_pointnet2"
-    split_root="$ROOT/splits/eyecandies_miiad_seed42"
+    complete_ckpt="$ROOT/checkpoints/eyecandies_0pct_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    miiad_ckpt="$ROOT/checkpoints/eyecandies_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2"
+    split_root="$ROOT/splits/eyecandies_miiad_seed${SPLIT_SEED}"
     classes=(CandyCane ChocolateCookie ChocolatePraline Confetto GummyBear HazelnutTruffle LicoriceSandwich Lollipop Marshmallow PeppermintCandy)
   else
     echo "Unsupported dataset: $dataset" >&2
@@ -50,7 +51,7 @@ run_eval() {
   local dataset="$1" rate="$2" missing_rate="$3" scenario="$4" ckpt="$5" train_dir="$6" test_dir="$7" dataset_path="$8"
   shift 8
   local classes=("$@")
-  local tag="${dataset}_r${rate}_${scenario}_250ep_pointnet2"
+  local tag="${dataset}_r${rate}_${scenario}_${EPOCHS}ep_pointnet2"
   local out="$ROOT/results/main_result/raw/$tag"
   local split_args=()
   if [ -n "$train_dir" ]; then

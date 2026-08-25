@@ -3,6 +3,7 @@ import json
 import math
 import os
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -11,10 +12,14 @@ import open3d as o3d
 import tifffile as tiff
 from PIL import Image
 
+OCCN_ROOT = Path(os.environ.get("OCCN_ROOT", Path(__file__).resolve().parents[2])).resolve()
+CODE_ROOT = OCCN_ROOT / "code"
+if str(CODE_ROOT) not in sys.path:
+    sys.path.insert(0, str(CODE_ROOT))
+
 import utils.mvtec3d_utils as mvt_util
 
 
-OCCN_ROOT = Path(os.environ.get("OCCN_ROOT", Path(__file__).resolve().parents[2])).resolve()
 DEFAULT_CLASSES = (
     "bagel",
     "cable_gland",

@@ -8,6 +8,7 @@ cd "$MAD_ROOT"
 DATASET="${1:-mvtec3d}"
 EPOCHS="${EPOCHS:-250}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
+SPLIT_SEED="${SPLIT_SEED:-42}"
 RATE=70
 SCENARIO=both_missing
 SEEDS=(7 21 42 84 123)
@@ -24,13 +25,13 @@ run_dataset() {
   local classes=()
   if [ "$dataset" = "mvtec3d" ]; then
     dataset_path="$MAD_ROOT/datasets/mvtec3d"
-    checkpoint_root="$ROOT/checkpoints/mvtec3d_miiad_seed42_250ep_pointnet2/r70"
-    split_root="$ROOT/splits/mvtec3d_miiad_seed42"
+    checkpoint_root="$ROOT/checkpoints/mvtec3d_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2/r70"
+    split_root="$ROOT/splits/mvtec3d_miiad_seed${SPLIT_SEED}"
     classes=(bagel cable_gland carrot cookie dowel foam peach potato rope tire)
   elif [ "$dataset" = "eyecandies" ]; then
     dataset_path="$MAD_ROOT/datasets/eyecandies"
-    checkpoint_root="$ROOT/checkpoints/eyecandies_miiad_seed42_250ep_pointnet2/r70"
-    split_root="$ROOT/splits/eyecandies_miiad_seed42"
+    checkpoint_root="$ROOT/checkpoints/eyecandies_miiad_seed${SPLIT_SEED}_${EPOCHS}ep_pointnet2/r70"
+    split_root="$ROOT/splits/eyecandies_miiad_seed${SPLIT_SEED}"
     classes=(CandyCane ChocolateCookie ChocolatePraline Confetto GummyBear HazelnutTruffle LicoriceSandwich Lollipop Marshmallow PeppermintCandy)
   else
     echo "Unsupported dataset: $dataset" >&2
@@ -39,7 +40,7 @@ run_dataset() {
 
   if has_family memory; then
     for memory in 5000 10000 20000 40000; do
-      run_eval "$dataset" "$dataset_path" "$checkpoint_root" "$split_root" "$memory" 0.25 0.95 42 "sensitivity" "${classes[@]}"
+      run_eval "$dataset" "$dataset_path" "$checkpoint_root" "$split_root" "$memory" 0.25 0.95 "$SPLIT_SEED" "sensitivity" "${classes[@]}"
     done
   fi
   if has_family seed; then
@@ -49,7 +50,7 @@ run_dataset() {
   fi
   if has_family quantile; then
     for quantile in "${QUANTILES[@]}"; do
-      run_eval "$dataset" "$dataset_path" "$checkpoint_root" "$split_root" 20000 0.25 "$quantile" 42 "quantile" "${classes[@]}"
+      run_eval "$dataset" "$dataset_path" "$checkpoint_root" "$split_root" 20000 0.25 "$quantile" "$SPLIT_SEED" "quantile" "${classes[@]}"
     done
   fi
   if has_family topk; then
@@ -110,7 +111,7 @@ run_topk_eval() {
     --epochs_no "$EPOCHS" \
     --batch_size "$BATCH_SIZE" \
     --missing_rate 0.70 \
-    --seed 42 \
+    --seed "$SPLIT_SEED" \
     --memory_resolution 28 \
     --memory_max_tokens 20000 \
     --rgb_support_power 2.0 \

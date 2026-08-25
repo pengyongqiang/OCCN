@@ -9,11 +9,7 @@ import matplotlib.pyplot as plt
 
 ASSET_ROOT = Path(__file__).resolve().parents[1]
 OCCN_ROOT = ASSET_ROOT.parents[1]
-DEFAULT_TEX = OCCN_ROOT / "mypaper" / "paper" / "main.tex"
-if ASSET_ROOT.name == "visualization" and ASSET_ROOT.parent.name == "results":
-    DEFAULT_OUTPUT = ASSET_ROOT / "figures" / "fig3_main_results.pdf"
-else:
-    DEFAULT_OUTPUT = OCCN_ROOT / "mypaper" / "paper" / "figures" / "fig3_main_results.pdf"
+DEFAULT_OUTPUT = ASSET_ROOT / "figures" / "fig3_main_results.pdf"
 
 METHODS = [
     "BTF",
@@ -232,7 +228,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Draw Fig. 3 from the latest tab:main_results values in main.tex."
     )
-    parser.add_argument("--tex", type=Path, default=DEFAULT_TEX)
+    parser.add_argument(
+        "--tex",
+        type=Path,
+        required=True,
+        help="LaTeX source containing the tab:main_results comparison table.",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
 

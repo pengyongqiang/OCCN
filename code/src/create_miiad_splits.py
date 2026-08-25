@@ -9,9 +9,11 @@ import numpy as np
 SCRIPT_DIR = Path(__file__).resolve().parent
 OCCN_ROOT = Path(os.environ.get("OCCN_ROOT", SCRIPT_DIR.parents[1])).resolve()
 WORKSPACE_ROOT = OCCN_ROOT
+CODE_ROOT = OCCN_ROOT / "code"
 
-if str(OCCN_ROOT) not in sys.path:
-    sys.path.insert(0, str(OCCN_ROOT))
+for path in (CODE_ROOT, OCCN_ROOT):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
 
 from models.dataset import eyecandies_classes, get_data_loader, mvtec3d_classes
 

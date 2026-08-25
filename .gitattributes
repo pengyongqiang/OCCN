@@ -1,0 +1,13 @@
+* text=auto
+
+# Keep Linux/WSL entry points executable without CRLF conversion.
+*.sh text eol=lf
+*.py text eol=lf
+
+# Keep released configuration and tabular records stable across platforms.
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf

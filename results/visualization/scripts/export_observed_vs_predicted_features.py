@@ -63,7 +63,7 @@ def parse_args():
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=OCCN_ROOT / "mypaper" / "experiment_assets" / "fig1_completion_features",
+        default=OCCN_ROOT / "results" / "visualization" / "figures" / "fig1_completion_features",
     )
     parser.add_argument("--image-size", type=int, default=896)
     parser.add_argument("--pca-samples", type=int, default=12000)

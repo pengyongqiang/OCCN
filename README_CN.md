@@ -25,9 +25,8 @@ OCCN/
   pretrained/         DINO ViT-B/8 和 Point-MAE 权重，不提交到 Git。
   splits/             固定的 MIIAD 划分，随代码发布。
   results/            OCCN 的 CSV 结果和可视化脚本。
-  external_results/   论文主表使用的外部基线结果。
   env.sh              Linux/WSL 环境初始化。
-  requirements.txt    Python 与 PointNet++ CUDA 扩展依赖。
+  requirements.txt    Python 依赖；PointNet++ 按说明单独安装。
 ```
 
 关键入口：
@@ -60,12 +59,26 @@ pip install torch==2.2.1 torchvision==0.17.1 \
   --index-url https://download.pytorch.org/whl/cu121
 ```
 
-随后安装其余依赖和仓库内的 PointNet++ CUDA 扩展：
+随后安装其余 Python 依赖：
 
 ```bash
 cd /path/to/OCCN
 pip install --no-build-isolation -r requirements.txt
 ```
+
+精确复现论文结果时，还需编译仓库内的 PointNet++ CUDA 扩展。该步骤要求系统安装包含
+`nvcc` 的 CUDA Toolkit；仅安装 PyTorch wheel 自带的 CUDA runtime 并不足够。
+
+```bash
+nvcc --version
+export CUDA_HOME="${CUDA_HOME:-$(dirname "$(dirname "$(command -v nvcc)")")}"
+pip install -v --no-build-isolation \
+  -e code/Pointnet2_PyTorch/pointnet2_ops_lib
+python -c "from pointnet2_ops import pointnet2_utils; print('pointnet2_ops: OK')"
+```
+
+对于没有 CUDA 编译器的环境，代码提供了较慢的 PyTorch 后备实现，可通过
+`export DISABLE_POINTNET2_EXT=1` 启用。该模式适合环境检查和调试；复现论文实验与耗时数据时应使用编译后的扩展。
 
 运行任何实验前加载项目环境：
 
@@ -74,7 +87,7 @@ export CONDA_ENV=occn
 source env.sh
 ```
 
-如需单独重建 `pointnet2_ops`：
+更换 PyTorch 或 CUDA 后，可按以下方式重建 `pointnet2_ops`：
 
 ```bash
 pip uninstall -y pointnet2_ops
@@ -88,6 +101,9 @@ pip install -v --no-build-isolation \
 python code/src/check_runtime.py
 python code/src/check_runtime.py --feature_smoke
 ```
+
+若仅进行环境烟雾测试并使用 PyTorch 后备实现，可追加
+`--allow_pointnet_fallback`。
 
 ## 数据与模型资产
 
@@ -135,16 +151,20 @@ Point-MAE 权重请从官方发布页下载并保存为 `pretrained/pointmae_pre
 
 ### 发布的 OCCN checkpoint
 
-快速复现还需要论文对应的 OCCN 双向映射 checkpoint。请从本仓库的 **Releases** 页面下载以下两个压缩包：
+快速复现还需要论文对应的 OCCN 双向映射 checkpoint。请从 [v1.0 checkpoint Release](https://github.com/pengyongqiang/OCCN/releases/tag/v1.0-checkpoints) 下载以下两个压缩包：
 
 | 文件 | SHA-256 |
 |---|---|
 | `occn_mvtec3d_checkpoints_v1.zip` | `54d65cfd00a72e48f248054bbe257bc2292b8f14483fa5e13a59a58e9b63f903` |
 | `occn_eyecandies_checkpoints_v1.zip` | `4e8ef6fb562610160796296eca591f8c8500a4c3261818bd3492f364cfec4fe8` |
 
-在仓库根目录解压：
+可在仓库根目录直接下载、校验并解压：
 
 ```bash
+wget https://github.com/pengyongqiang/OCCN/releases/download/v1.0-checkpoints/occn_mvtec3d_checkpoints_v1.zip
+wget https://github.com/pengyongqiang/OCCN/releases/download/v1.0-checkpoints/occn_eyecandies_checkpoints_v1.zip
+echo "54d65cfd00a72e48f248054bbe257bc2292b8f14483fa5e13a59a58e9b63f903  occn_mvtec3d_checkpoints_v1.zip" | sha256sum -c -
+echo "4e8ef6fb562610160796296eca591f8c8500a4c3261818bd3492f364cfec4fe8  occn_eyecandies_checkpoints_v1.zip" | sha256sum -c -
 unzip occn_mvtec3d_checkpoints_v1.zip -d checkpoints
 unzip occn_eyecandies_checkpoints_v1.zip -d checkpoints
 ```
@@ -329,11 +349,15 @@ results/
     figures/
 ```
 
-论文主表中的外部基线数值独立保存在：
+仓库中已保存的稳定性和定性分析数据可直接重绘对应图片：
 
-```text
-external_results/baseline_main_results.csv
+```bash
+python results/visualization/scripts/plot_sensitivity_figure.py
+python results/visualization/scripts/plot_qualitative_cases_figure.py
 ```
+
+`fig3_main_results.pdf` 作为生成结果保留。由于外部基线表不在本仓库中重新分发，其绘图脚本需显式传入
+`--tex /path/to/main.tex`。
 
 ## 可复现性约定
 
