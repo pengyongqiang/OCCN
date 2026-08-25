@@ -1,0 +1,21 @@
+﻿dataset_key,dataset,missing_rate,scenario,condition_key,variant,source_folder,I_AUROC,AUPRO,AUPRO_10,AUPRO_5,AUPRO_1,P_AUROC
+eyecandies,Eyecandies,0,complete,0_complete,occn,eyecandies_r0_complete_250ep_pointnet2,86.3,88.3,76.8,67.0,33.6,97.6
+eyecandies,Eyecandies,30,both_missing,30_both_missing,occn,eyecandies_r30_both_missing_250ep_pointnet2,80.7,86.6,73.3,63.1,31.0,96.6
+eyecandies,Eyecandies,30,pc_missing,30_pc_missing,occn,eyecandies_r30_pc_missing_250ep_pointnet2,81.1,88.2,75.5,65.4,32.5,96.8
+eyecandies,Eyecandies,30,rgb_missing,30_rgb_missing,occn,eyecandies_r30_rgb_missing_250ep_pointnet2,81.0,83.8,70.0,60.1,29.2,96.1
+eyecandies,Eyecandies,50,both_missing,50_both_missing,occn,eyecandies_r50_both_missing_250ep_pointnet2,80.4,82.9,68.7,59.0,28.2,95.8
+eyecandies,Eyecandies,50,pc_missing,50_pc_missing,occn,eyecandies_r50_pc_missing_250ep_pointnet2,82.0,87.6,74.7,64.6,31.5,97.0
+eyecandies,Eyecandies,50,rgb_missing,50_rgb_missing,occn,eyecandies_r50_rgb_missing_250ep_pointnet2,78.8,79.2,63.4,53.4,25.2,94.8
+eyecandies,Eyecandies,70,both_missing,70_both_missing,occn,eyecandies_r70_both_missing_250ep_pointnet2,75.7,80.3,63.5,52.9,24.5,94.6
+eyecandies,Eyecandies,70,pc_missing,70_pc_missing,occn,eyecandies_r70_pc_missing_250ep_pointnet2,78.4,86.8,72.3,61.6,29.7,96.2
+eyecandies,Eyecandies,70,rgb_missing,70_rgb_missing,occn,eyecandies_r70_rgb_missing_250ep_pointnet2,72.9,77.4,60.7,50.9,24.1,93.1
+mvtec3d,MVTec 3D-AD,0,complete,0_complete,occn,mvtec3d_r0_complete_250ep_pointnet2,95.1,97.0,91.9,85.4,45.4,99.3
+mvtec3d,MVTec 3D-AD,30,both_missing,30_both_missing,occn,mvtec3d_r30_both_missing_250ep_pointnet2,89.0,95.3,87.9,79.6,40.2,98.8
+mvtec3d,MVTec 3D-AD,30,pc_missing,30_pc_missing,occn,mvtec3d_r30_pc_missing_250ep_pointnet2,89.8,96.0,89.6,81.5,40.8,99.0
+mvtec3d,MVTec 3D-AD,30,rgb_missing,30_rgb_missing,occn,mvtec3d_r30_rgb_missing_250ep_pointnet2,89.1,95.1,87.4,79.4,40.3,98.7
+mvtec3d,MVTec 3D-AD,50,both_missing,50_both_missing,occn,mvtec3d_r50_both_missing_250ep_pointnet2,84.6,93.5,84.4,75.0,35.8,98.3
+mvtec3d,MVTec 3D-AD,50,pc_missing,50_pc_missing,occn,mvtec3d_r50_pc_missing_250ep_pointnet2,87.9,94.9,87.1,78.2,37.8,98.7
+mvtec3d,MVTec 3D-AD,50,rgb_missing,50_rgb_missing,occn,mvtec3d_r50_rgb_missing_250ep_pointnet2,81.8,92.8,82.5,73.4,34.8,98.1
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,occn,mvtec3d_r70_both_missing_250ep_pointnet2,74.6,90.9,79.7,68.0,29.5,97.1
+mvtec3d,MVTec 3D-AD,70,pc_missing,70_pc_missing,occn,mvtec3d_r70_pc_missing_250ep_pointnet2,85.0,94.5,86.2,76.6,35.9,98.6
+mvtec3d,MVTec 3D-AD,70,rgb_missing,70_rgb_missing,occn,mvtec3d_r70_rgb_missing_250ep_pointnet2,69.0,89.4,74.9,62.4,26.3,96.8

@@ -1,0 +1,2 @@
+﻿trainable_params,trainable_params_M,memory_tokens_per_modality,rgb_feature_dim,xyz_feature_dim,dtype,rgb_memory_MB,xyz_memory_MB,total_memory_MB
+5535360,5.535360,20000,768,1152,float32,58.593750,87.890625,146.484375

@@ -1,0 +1,32 @@
+# Deep-learning runtime. Install the CUDA build matching the host before
+# installing this file; the supported/tested combinations are in README.md.
+torch>=2.2,<2.7
+torchvision>=0.17,<0.22
+timm>=0.9,<2.0
+
+# Numerical computing and evaluation.
+numpy>=1.23,<3.0
+scipy>=1.9,<2.0
+scikit-learn>=1.2,<2.0
+pandas>=1.5,<4.0
+
+# Image, point-cloud, and dataset processing.
+Pillow>=9.0,<12.0
+opencv-python>=4.7,<6.0
+tifffile>=2023.0
+imageio>=2.31,<3.0
+PyYAML>=6.0,<7.0
+open3d>=0.17,<0.20
+
+# Progress reporting and paper visualizations.
+tqdm>=4.64,<5.0
+matplotlib>=3.7,<4.0
+
+# Build dependencies for the vendored PointNet++ CUDA extension.
+setuptools>=65
+wheel>=0.38
+ninja>=1.11
+
+# OCCN uses only pointnet2_ops from the vendored PointNet2 repository. The
+# legacy PointNet2 training examples and their old dependencies are not used.
+-e ./code/Pointnet2_PyTorch/pointnet2_ops_lib

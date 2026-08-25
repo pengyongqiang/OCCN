@@ -1,0 +1,5 @@
+dataset_key,dataset,missing_rate,scenario,condition_key,memory_max_tokens,softmax_temperature,variant,source_folder,I_AUROC,AUPRO,AUPRO_10,AUPRO_5,AUPRO_1,P_AUROC
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,5000,0.25,occn,mvtec3d_r70_both_memory5000_temp025,73.5,90.7,79.1,67.3,28.9,97.1
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,10000,0.25,occn,mvtec3d_r70_both_memory10000_temp025,74.1,90.9,79.5,67.8,29.3,97.1
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,20000,0.25,occn,mvtec3d_r70_both_missing_250ep_pointnet2,74.6,90.9,79.7,68.0,29.5,97.1
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,40000,0.25,occn,mvtec3d_r70_both_memory40000_temp025,74.7,91.0,79.9,68.3,29.7,97.1

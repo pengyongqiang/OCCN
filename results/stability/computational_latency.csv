@@ -1,0 +1,4 @@
+﻿hardware,class_name,input_resolution,memory_tokens_per_modality,visible_path,mapping_ms_mean,mapping_ms_std,retrieval_ms_mean,retrieval_ms_std,calibration_fusion_ms_mean,calibration_fusion_ms_std,total_scoring_ms_mean,total_scoring_ms_std,FPS
+NVIDIA GeForce RTX 3090,bagel,224,20000,RGB+3D,35.671655,0.323977,,,0.020307,0.000504,35.730713,0.306657,27.987127
+NVIDIA GeForce RTX 3090,bagel,224,20000,RGB-only,32.837546,0.234689,2.338610,0.008013,0.601185,0.004992,35.699109,0.229596,28.011903
+NVIDIA GeForce RTX 3090,bagel,224,20000,3D-only,33.238062,0.289292,3.133150,0.012474,0.600434,0.004709,36.879978,0.289524,27.114984

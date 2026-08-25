@@ -1,0 +1,32 @@
+# Large licensed datasets and model assets are distributed separately.
+/datasets/
+/checkpoints/
+/pretrained/
+*.pth
+*.pt
+*.ckpt
+
+# Manuscript and private submission material are not part of the code release.
+/mypaper/
+/literature/
+
+# Temporary runs, local logs, and generated caches.
+/tmp/
+/tmp_runs/
+/tmp_docx_qa*/
+/experiment_logs/
+**/__pycache__/
+*.py[cod]
+*.log
+*.tmp
+
+# Raw experiment products can be regenerated from the launchers.
+/results/main_result/raw/
+/results/ablation/raw/
+/results/stability/raw/
+
+# Local editor and operating-system files.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

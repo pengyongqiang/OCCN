@@ -1,0 +1,8 @@
+﻿dataset_key,dataset,variant_label,variant,E_c,E_m,E_hat_m,quantile_calibration,adaptive_response,bootstrap_prior,spatial_agreement,I_AUROC,AUPRO,P_AUROC
+mvtec3d,MVTec 3D-AD,w/o E_m,sym_cycle,1,0,0,-,-,-,-,58.2,59.3,84.1
+mvtec3d,MVTec 3D-AD,w/o E_c,sym_support,0,1,0,-,-,-,-,68.6,81.0,96.5
+mvtec3d,MVTec 3D-AD,equal fusion,equal_fusion,1,1,0,1,0,0,0,72.7,68.7,90.8
+mvtec3d,MVTec 3D-AD,w/o Bootstrap prior,wo_bootstrap_prior,1,1,0,1,1,0,1,72.8,68.9,90.6
+mvtec3d,MVTec 3D-AD,w/o scale calibration,wo_scale_calibration,1,1,0,0,1,1,1,72.2,90.9,96.9
+mvtec3d,MVTec 3D-AD,completion as obs.,completion_as_observation,0,1,1,1,1,1,1,73.6,78.7,96.0
+mvtec3d,MVTec 3D-AD,OCCN,occn,1,1,0,1,1,1,1,74.6,90.9,97.1

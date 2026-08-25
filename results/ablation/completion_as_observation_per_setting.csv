@@ -1,0 +1,3 @@
+﻿dataset_key,dataset,missing_rate,scenario,condition_key,variant,source_folder,I_AUROC,AUPRO,AUPRO_10,AUPRO_5,AUPRO_1,P_AUROC
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,completion_as_observation,mvtec3d_r70_both_missing_250ep_pointnet2,73.63811169939184,78.68183767697029,62.235416507493504,55.07590416862295,26.72208151709534,96.0484997112437
+mvtec3d,MVTec 3D-AD,70,both_missing,70_both_missing,occn,mvtec3d_r70_both_missing_250ep_pointnet2,74.63301085128576,91.11728180603205,79.97593977410287,68.56282014228074,29.68474235448621,97.0192328464886
