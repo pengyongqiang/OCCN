@@ -9,6 +9,7 @@
 # Manuscript and private submission material are not part of the code release.
 /mypaper/
 /literature/
+/external_results/
 
 # Temporary runs, local logs, and generated caches.
 /tmp/
