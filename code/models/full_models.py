@@ -9,13 +9,16 @@ try:
 except ImportError:
     from timm.models.layers import DropPath
 
-if os.environ.get("DISABLE_POINTNET2_EXT", "1") == "1":
+if os.environ.get("DISABLE_POINTNET2_EXT") == "1":
     _pointnet2_utils_ext = None
 else:
     try:
         from pointnet2_ops import pointnet2_utils as _pointnet2_utils_ext
-    except Exception:
-        _pointnet2_utils_ext = None
+    except Exception as exc:
+        raise RuntimeError(
+            "PointNet++ CUDA extension failed to load. Install it as described in README.md "
+            "or set DISABLE_POINTNET2_EXT=1 to explicitly use the PyTorch fallback."
+        ) from exc
 
 from utils.pointnet2_utils import farthest_point_sample as _torch_fps
 from utils.pointnet2_utils import index_points as _torch_index_points
