@@ -104,7 +104,6 @@ import csv
 import re
 import statistics
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 root = Path(sys.argv[1])
@@ -197,7 +196,7 @@ def collect_variant_rows(family):
 standard_mean, standard_class, component_stats = collect_variant_rows("standard")
 reported_variants = {
     "sym_cycle", "sym_support", "equal_fusion", "wo_bootstrap_prior",
-    "wo_scale_calibration", "completion_as_observation", "occn",
+    "wo_scale_calibration", "completion_as_observation",
 }
 standard_mean = [
     row for row in standard_mean
@@ -217,8 +216,26 @@ component_stats = [
 ]
 completion_mean = [
     row for row in standard_mean
-    if row["variant"] in {"occn", "completion_as_observation"}
+    if row["variant"] == "completion_as_observation"
 ]
+
+# Use the main experiment's complete OCCN row as the Table II reference.
+main_reference = None
+main_result_path = root / "results" / "main_result" / "occn_main_mean.csv"
+if main_result_path.exists():
+    with main_result_path.open(encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if (
+                row["dataset_key"] == "mvtec3d"
+                and int(row["missing_rate"]) == target_rate
+                and row["scenario"] == target_scenario
+                and row["variant"] == "occn"
+                and target_condition(row["source_folder"]) == target_scope
+            ):
+                main_reference = row
+                break
+if main_reference is None and any(row["dataset_key"] == "mvtec3d" for row in standard_mean):
+    raise SystemExit(f"Missing MVTec OCCN reference for {target_scope} in {main_result_path}")
 
 sort_key = lambda row: (row["dataset_key"], int(row["missing_rate"]), scenario_order[row["scenario"]], row.get("class", ""), row["variant"])
 standard_mean.sort(key=sort_key)
@@ -254,23 +271,7 @@ variant_summary = summarize(standard_mean)
 variant_summary.sort(key=lambda row: (row["dataset_key"], row["variant"]))
 write_csv(out_root / "occn_variant_summary.csv", variant_summary, ["dataset_key", "dataset", "evaluation_scope", "variant"] + metric_fields)
 
-completion_summary_rows = summarize(completion_mean)
-delta_rows = []
-by_dataset = defaultdict(dict)
-for row in completion_summary_rows:
-    by_dataset[row["dataset_key"]][row["variant"]] = row
-for dkey, variants in by_dataset.items():
-    if "occn" in variants and "completion_as_observation" in variants:
-        delta = {
-            "dataset_key": dkey,
-            "dataset": dataset_names[dkey],
-            "evaluation_scope": target_scope,
-            "variant": "completion_minus_occn",
-        }
-        for metric in metric_fields:
-            delta[metric] = float(variants["completion_as_observation"][metric]) - float(variants["occn"][metric])
-        delta_rows.append(delta)
-completion_summary = completion_summary_rows + delta_rows
+completion_summary = summarize(completion_mean)
 completion_summary.sort(key=lambda row: (row["dataset_key"], row["variant"]))
 write_csv(out_root / "completion_as_observation_summary.csv", completion_summary, ["dataset_key", "dataset", "evaluation_scope", "variant"] + metric_fields)
 
@@ -283,21 +284,10 @@ labels = [
     ("completion as obs.", "completion_as_observation", "0", "1", "1", "1", "1", "1", "1"),
     ("OCCN", "occn", "1", "1", "0", "1", "1", "1", "1"),
 ]
-summary_lookup = {(row["dataset_key"], row["variant"]): row for row in variant_summary + completion_summary_rows}
+summary_lookup = {(row["dataset_key"], row["variant"]): row for row in variant_summary}
 
-# Keep paired OCCN values in the raw and summary CSVs for reproducibility, while
-# using the paper's main-protocol OCCN row as the reference in the display table.
-main_result_path = root / "results" / "main_result" / "occn_main_mean.csv"
-if main_result_path.exists():
-    with main_result_path.open(encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            if (
-                row["dataset_key"] == "mvtec3d"
-                and int(row["missing_rate"]) == target_rate
-                and row["scenario"] == target_scenario
-            ):
-                summary_lookup[("mvtec3d", "occn")] = row
-                break
+if main_reference is not None:
+    summary_lookup[("mvtec3d", "occn")] = main_reference
 
 table_rows = []
 for label, variant, ec, em, ehat, q95, adaptive, bootstrap_prior, agreement in labels:
