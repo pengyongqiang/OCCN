@@ -8,6 +8,16 @@ cd "$MAD_ROOT"
 DATASET="${1:-all}"
 EPOCHS="${EPOCHS:-250}"
 BATCH_SIZE="${BATCH_SIZE:-4}"
+RESULT_ROOT="${OCCN_MAIN_OUTPUT_ROOT:-$ROOT/results/main_result}"
+if [ "${OCCN_ALLOW_RESULT_OVERWRITE:-0}" != "1" ] && {
+  [ -e "$RESULT_ROOT/occn_main_mean.csv" ] ||
+  [ -e "$RESULT_ROOT/occn_main_per_class.csv" ] ||
+  [ -d "$RESULT_ROOT/raw" ]
+}; then
+  echo "OCCN result directory already contains scores: $RESULT_ROOT" >&2
+  echo "Set OCCN_MAIN_OUTPUT_ROOT to a fresh directory, or explicitly allow overwrite." >&2
+  exit 2
+fi
 SPLIT_SEED="${SPLIT_SEED:-42}"
 SEED="${SEED:-$SPLIT_SEED}"
 
@@ -52,7 +62,7 @@ run_eval() {
   shift 8
   local classes=("$@")
   local tag="${dataset}_r${rate}_${scenario}_${EPOCHS}ep_pointnet2"
-  local out="$ROOT/results/main_result/raw/$tag"
+  local out="$RESULT_ROOT/raw/$tag"
   local split_args=()
   if [ -n "$train_dir" ]; then
     split_args=(--train_split_dir "$train_dir" --test_split_dir "$test_dir")
@@ -86,15 +96,14 @@ case "$DATASET" in
   *) echo "Usage: $0 [mvtec3d|eyecandies|all]" >&2; exit 2 ;;
 esac
 
-python - "$ROOT" "$DATASET" <<'PY'
+python - "$DATASET" "$RESULT_ROOT" <<'PY'
 import csv
 import sys
 from pathlib import Path
 
-root = Path(sys.argv[1])
-requested = sys.argv[2]
-raw_root = root / "results" / "main_result" / "raw"
-out_root = root / "results" / "main_result"
+requested = sys.argv[1]
+raw_root = Path(sys.argv[2]) / "raw"
+out_root = Path(sys.argv[2])
 metric_fields = ["I_AUROC", "AUPRO", "AUPRO_10", "AUPRO_5", "AUPRO_1", "P_AUROC"]
 dataset_names = {"mvtec3d": "MVTec 3D-AD", "eyecandies": "Eyecandies"}
 scenario_order = {"complete": 0, "rgb_missing": 1, "pc_missing": 2, "both_missing": 3}
@@ -128,7 +137,7 @@ for mean_path in sorted(raw_root.glob("*/variant_results_mean.csv")):
         continue
     with mean_path.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
-            if row["variant"] != "occn":
+            if row["variant"] != "occn" or f"_r{row['condition_key']}_" not in source:
                 continue
             rate, scenario = parse_condition(row["condition_key"])
             mean_rows.append({
@@ -145,7 +154,7 @@ for mean_path in sorted(raw_root.glob("*/variant_results_mean.csv")):
     if per_path.exists():
         with per_path.open(encoding="utf-8-sig", newline="") as handle:
             for row in csv.DictReader(handle):
-                if row["variant"] != "occn":
+                if row["variant"] != "occn" or f"_r{row['condition_key']}_" not in source:
                     continue
                 rate, scenario = parse_condition(row["condition_key"])
                 class_rows.append({
